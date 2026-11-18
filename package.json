@@ -1,0 +1,623 @@
+{
+  "name": "tasted",
+  "displayName": "Tasted",
+  "description": "Run an FTP or TFTP server from VS Code and use a MobaXterm-class multi-encoding serial terminal.",
+  "version": "0.1.1",
+  "publisher": "Horace",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "ftp",
+    "tftp",
+    "ftp server",
+    "tftp server",
+    "serial",
+    "terminal",
+    "tasted"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": false,
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "npm run check && npm run icon && npm run assets && node esbuild.mjs",
+    "check": "tsc --noEmit",
+    "icon": "node scripts/make-icon.mjs",
+    "assets": "node scripts/copy-assets.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "package": "npx @vscode/vsce package"
+  },
+  "dependencies": {
+    "iconv-lite": "^0.6.3",
+    "serialport": "^12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.10",
+    "@types/vscode": "1.85.0",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.5.4"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "tasted",
+          "title": "Tasted",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "tasted": [
+        {
+          "id": "tasted.serialPorts",
+          "name": "Serial Ports"
+        },
+        {
+          "id": "tasted.servers",
+          "name": "Servers"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "tasted.serialPorts",
+        "contents": "No serial ports detected.\n[Refresh serial ports](command:tasted.serial.refreshPorts)\n[Open serial terminal](command:tasted.serial.openTerminal)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "tasted.serial.openTerminal",
+        "title": "Open Serial Terminal",
+        "category": "Tasted Serial",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "tasted.serial.refreshPorts",
+        "title": "Refresh Serial Ports",
+        "category": "Tasted Serial",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "tasted.serial.closeTerminal",
+        "title": "Close Serial Terminal",
+        "category": "Tasted Serial"
+      },
+      {
+        "command": "tasted.serial.configure",
+        "title": "Configure Current Serial Port",
+        "category": "Tasted Serial"
+      },
+      {
+        "command": "tasted.serial.sendFile",
+        "title": "Send File over Serial",
+        "category": "Tasted Serial"
+      },
+      {
+        "command": "tasted.serial.openLogFolder",
+        "title": "Open Serial Log Folder",
+        "category": "Tasted Serial"
+      },
+      {
+        "command": "tasted.serial.openSettings",
+        "title": "Open Serial Settings",
+        "category": "Tasted Serial"
+      },
+      {
+        "command": "tasted.servers.startFtp",
+        "title": "Start FTP Server",
+        "category": "Tasted Servers",
+        "icon": "$(play)"
+      },
+      {
+        "command": "tasted.servers.stopFtp",
+        "title": "Stop FTP Server",
+        "category": "Tasted Servers",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "tasted.servers.configureFtp",
+        "title": "Configure FTP Server",
+        "category": "Tasted Servers",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "tasted.servers.setFtpPassword",
+        "title": "Set FTP Server Password",
+        "category": "Tasted Servers",
+        "icon": "$(key)"
+      },
+      {
+        "command": "tasted.servers.openFtpRoot",
+        "title": "Open FTP Root",
+        "category": "Tasted Servers",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "tasted.servers.startTftp",
+        "title": "Start TFTP Server",
+        "category": "Tasted Servers",
+        "icon": "$(play)"
+      },
+      {
+        "command": "tasted.servers.stopTftp",
+        "title": "Stop TFTP Server",
+        "category": "Tasted Servers",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "tasted.servers.configureTftp",
+        "title": "Configure TFTP Server",
+        "category": "Tasted Servers",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "tasted.servers.openTftpRoot",
+        "title": "Open TFTP Root",
+        "category": "Tasted Servers",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "tasted.servers.showLog",
+        "title": "Show Server Log",
+        "category": "Tasted Servers",
+        "icon": "$(output)"
+      },
+      {
+        "command": "tasted.servers.openSettings",
+        "title": "Open Server Settings",
+        "category": "Tasted Servers",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "tasted.servers.grantPrivilegedPorts",
+        "title": "Grant Privileged Port Access",
+        "category": "Tasted Servers",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "tasted.servers.refresh",
+        "title": "Refresh Servers View",
+        "category": "Tasted Servers",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "tasted.serial.openTerminal",
+          "when": "view == tasted.serialPorts",
+          "group": "navigation@1"
+        },
+        {
+          "command": "tasted.serial.refreshPorts",
+          "when": "view == tasted.serialPorts",
+          "group": "navigation@2"
+        },
+        {
+          "command": "tasted.servers.showLog",
+          "when": "view == tasted.servers",
+          "group": "navigation@1"
+        },
+        {
+          "command": "tasted.servers.openSettings",
+          "when": "view == tasted.servers",
+          "group": "navigation@2"
+        },
+        {
+          "command": "tasted.servers.grantPrivilegedPorts",
+          "when": "view == tasted.servers",
+          "group": "navigation@3"
+        },
+        {
+          "command": "tasted.servers.refresh",
+          "when": "view == tasted.servers",
+          "group": "navigation@4"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "tasted.servers.startFtp",
+          "when": "view == tasted.servers && viewItem == ftpServerStopped",
+          "group": "inline@1"
+        },
+        {
+          "command": "tasted.servers.stopFtp",
+          "when": "view == tasted.servers && viewItem == ftpServerRunning",
+          "group": "inline@1"
+        },
+        {
+          "command": "tasted.servers.startFtp",
+          "when": "view == tasted.servers && viewItem == ftpServerStopped",
+          "group": "1_control@1"
+        },
+        {
+          "command": "tasted.servers.stopFtp",
+          "when": "view == tasted.servers && viewItem == ftpServerRunning",
+          "group": "1_control@1"
+        },
+        {
+          "command": "tasted.servers.configureFtp",
+          "when": "view == tasted.servers && viewItem =~ /^ftpServer(Running|Stopped)$/",
+          "group": "2_config@1"
+        },
+        {
+          "command": "tasted.servers.setFtpPassword",
+          "when": "view == tasted.servers && viewItem =~ /^ftpServer(Running|Stopped)$/",
+          "group": "2_config@2"
+        },
+        {
+          "command": "tasted.servers.openFtpRoot",
+          "when": "view == tasted.servers && viewItem =~ /^ftpServer(Running|Stopped)$/",
+          "group": "2_config@3"
+        },
+        {
+          "command": "tasted.servers.startTftp",
+          "when": "view == tasted.servers && viewItem == tftpServerStopped",
+          "group": "inline@1"
+        },
+        {
+          "command": "tasted.servers.stopTftp",
+          "when": "view == tasted.servers && viewItem == tftpServerRunning",
+          "group": "inline@1"
+        },
+        {
+          "command": "tasted.servers.startTftp",
+          "when": "view == tasted.servers && viewItem == tftpServerStopped",
+          "group": "1_control@1"
+        },
+        {
+          "command": "tasted.servers.stopTftp",
+          "when": "view == tasted.servers && viewItem == tftpServerRunning",
+          "group": "1_control@1"
+        },
+        {
+          "command": "tasted.servers.configureTftp",
+          "when": "view == tasted.servers && viewItem =~ /^tftpServer(Running|Stopped)$/",
+          "group": "2_config@1"
+        },
+        {
+          "command": "tasted.servers.openTftpRoot",
+          "when": "view == tasted.servers && viewItem =~ /^tftpServer(Running|Stopped)$/",
+          "group": "2_config@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Tasted",
+      "properties": {
+        "tasted.serial.defaultBaudRate": {
+          "type": "number",
+          "default": 115200,
+          "minimum": 1,
+          "markdownDescription": "Default baud rate when opening a serial port. Common values: 9600, 115200, 921600."
+        },
+        "tasted.serial.defaultEncoding": {
+          "type": "string",
+          "default": "utf8",
+          "markdownDescription": "Default serial encoding. Supports `utf8`, `utf16le`, `utf16be`, `gbk`, `gb18030`, `big5`, `shiftjis`, `eucjp`, `euckr`, `latin1`, `win1251`, `win1252`, `koi8r`, `cp437`, `cp850`, `ascii`, and other iconv-lite encodings."
+        },
+        "tasted.serial.defaultNewline": {
+          "type": "string",
+          "default": "cr",
+          "enum": [
+            "cr",
+            "lf",
+            "crlf",
+            "none"
+          ],
+          "enumDescriptions": [
+            "Carriage return (\\r)",
+            "Line feed (\\n)",
+            "Carriage return + line feed (\\r\\n)",
+            "Send no newline"
+          ],
+          "description": "Newline sequence sent when Enter is pressed."
+        },
+        "tasted.serial.backspace": {
+          "type": "string",
+          "default": "del",
+          "enum": [
+            "del",
+            "bs"
+          ],
+          "enumDescriptions": [
+            "Send DEL (0x7F). Works with most U-Boot, Linux, and BSD prompts.",
+            "Send BS (0x08, ^H). Use this when a shell or bootloader expects a plain backspace character."
+          ],
+          "description": "Sequence sent when the Backspace key is pressed. Can also be changed from the serial toolbar while connected."
+        },
+        "tasted.serial.dataBits": {
+          "type": "number",
+          "default": 8,
+          "enum": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "description": "Serial data bits."
+        },
+        "tasted.serial.stopBits": {
+          "type": "number",
+          "default": 1,
+          "enum": [
+            1,
+            1.5,
+            2
+          ],
+          "description": "Serial stop bits."
+        },
+        "tasted.serial.parity": {
+          "type": "string",
+          "default": "none",
+          "enum": [
+            "none",
+            "even",
+            "odd",
+            "mark",
+            "space"
+          ],
+          "enumDescriptions": [
+            "No parity",
+            "Even parity",
+            "Odd parity",
+            "Mark parity",
+            "Space parity"
+          ],
+          "description": "Serial parity."
+        },
+        "tasted.serial.rtscts": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable RTS/CTS hardware flow control."
+        },
+        "tasted.serial.xonxoff": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable XON/XOFF software flow control."
+        },
+        "tasted.serial.dtr": {
+          "type": "boolean",
+          "default": true,
+          "description": "Raise DTR when the port is opened."
+        },
+        "tasted.serial.rts": {
+          "type": "boolean",
+          "default": true,
+          "description": "Raise RTS when the port is opened."
+        },
+        "tasted.serial.localEcho": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable local echo by default."
+        },
+        "tasted.serial.showTimestamps": {
+          "type": "boolean",
+          "default": false,
+          "description": "Prefix every received line with a timestamp by default."
+        },
+        "tasted.serial.fontSize": {
+          "type": "number",
+          "default": 13,
+          "minimum": 8,
+          "maximum": 40,
+          "description": "Serial terminal font size."
+        },
+        "tasted.serial.scrollback": {
+          "type": "number",
+          "default": 10000,
+          "minimum": 100,
+          "maximum": 1000000,
+          "description": "Serial terminal scrollback buffer size in lines."
+        },
+        "tasted.serial.sendFileDelayMs": {
+          "type": "number",
+          "default": 20,
+          "minimum": 0,
+          "maximum": 5000,
+          "description": "Delay in milliseconds between 1 KB chunks when sending a file over serial. Increase it for slow devices."
+        },
+        "tasted.serial.logDirectory": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Directory for serial log files. Leave empty to use the extension's global storage `logs` directory. Supports `${workspaceFolder}` and `~`."
+        },
+        "tasted.servers.privilegedPorts": {
+          "type": "boolean",
+          "default": false,
+          "scope": "machine",
+          "markdownDescription": "Allow binding privileged ports such as FTP `21` and TFTP `69`. When a start fails with `EACCES`, Tasted requests administrator authorization on Linux via `pkexec`, which lowers `net.ipv4.ip_unprivileged_port_start` system-wide until the next reboot. On Windows and macOS, start VS Code as administrator instead."
+        },
+        "tasted.servers.ftp.host": {
+          "type": "string",
+          "default": "0.0.0.0",
+          "scope": "machine",
+          "markdownDescription": "FTP server bind address. Use `0.0.0.0` for all interfaces or `127.0.0.1` for localhost only."
+        },
+        "tasted.servers.ftp.port": {
+          "type": "number",
+          "default": 21,
+          "minimum": 1,
+          "maximum": 65535,
+          "scope": "machine",
+          "markdownDescription": "FTP control port. The default is `21`; binding it requires administrator privileges. Enable `tasted.servers.privilegedPorts` or use a port above 1024."
+        },
+        "tasted.servers.ftp.rootDir": {
+          "type": "string",
+          "default": "${workspaceFolder}",
+          "scope": "machine",
+          "markdownDescription": "FTP root directory. All FTP paths are confined to this directory. Supports `${workspaceFolder}` and `~`."
+        },
+        "tasted.servers.ftp.user": {
+          "type": "string",
+          "default": "tasted",
+          "scope": "machine",
+          "markdownDescription": "FTP account username. The password is stored in VS Code SecretStorage; set it with **Tasted Servers: Set FTP Server Password**."
+        },
+        "tasted.servers.ftp.allowAnonymous": {
+          "type": "boolean",
+          "default": false,
+          "scope": "machine",
+          "description": "Allow anonymous FTP login. Anonymous clients are confined to the configured root directory."
+        },
+        "tasted.servers.ftp.mode": {
+          "type": "string",
+          "default": "read-write",
+          "enum": [
+            "read-write",
+            "read-only"
+          ],
+          "enumDescriptions": [
+            "Allow uploads, deletes, renames, and directory changes",
+            "Allow downloads and listings only; reject write commands"
+          ],
+          "scope": "machine",
+          "description": "FTP server access mode."
+        },
+        "tasted.servers.ftp.pasvHost": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "IPv4 address returned to clients in passive mode. Leave empty to auto-detect. Set this when the server is behind NAT or has multiple network interfaces."
+        },
+        "tasted.servers.ftp.pasvMin": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 65535,
+          "scope": "machine",
+          "description": "First port of the passive-mode port range. Set both pasvMin and pasvMax to 0 to use random ports."
+        },
+        "tasted.servers.ftp.pasvMax": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 65535,
+          "scope": "machine",
+          "description": "Last port of the passive-mode port range. Must be greater than or equal to pasvMin."
+        },
+        "tasted.servers.ftp.maxConnections": {
+          "type": "number",
+          "default": 20,
+          "minimum": 1,
+          "maximum": 1000,
+          "scope": "machine",
+          "description": "Maximum number of simultaneous FTP control connections."
+        },
+        "tasted.servers.ftp.idleTimeoutSeconds": {
+          "type": "number",
+          "default": 300,
+          "minimum": 30,
+          "maximum": 86400,
+          "scope": "machine",
+          "description": "Close an idle FTP session after this many seconds."
+        },
+        "tasted.servers.ftp.dataTimeoutSeconds": {
+          "type": "number",
+          "default": 120,
+          "minimum": 5,
+          "maximum": 3600,
+          "scope": "machine",
+          "description": "Timeout in seconds for active and passive FTP data connections."
+        },
+        "tasted.servers.ftp.passiveTimeoutSeconds": {
+          "type": "number",
+          "default": 30,
+          "minimum": 5,
+          "maximum": 3600,
+          "scope": "machine",
+          "description": "Seconds to wait for a client to connect after PASV/EPSV."
+        },
+        "tasted.servers.tftp.host": {
+          "type": "string",
+          "default": "0.0.0.0",
+          "scope": "machine",
+          "markdownDescription": "TFTP server bind address. Use `0.0.0.0` for all interfaces or `127.0.0.1` for localhost only."
+        },
+        "tasted.servers.tftp.port": {
+          "type": "number",
+          "default": 69,
+          "minimum": 1,
+          "maximum": 65535,
+          "scope": "machine",
+          "markdownDescription": "TFTP port. Port 69 requires administrator privileges on most systems; use 1069 or 6969 if needed."
+        },
+        "tasted.servers.tftp.rootDir": {
+          "type": "string",
+          "default": "${workspaceFolder}",
+          "scope": "machine",
+          "markdownDescription": "TFTP root directory. All TFTP paths are confined to this directory. Supports `${workspaceFolder}` and `~`."
+        },
+        "tasted.servers.tftp.mode": {
+          "type": "string",
+          "default": "read-only",
+          "enum": [
+            "read-only",
+            "read-write"
+          ],
+          "enumDescriptions": [
+            "Allow RRQ downloads only; reject WRQ uploads",
+            "Allow RRQ downloads and WRQ uploads"
+          ],
+          "scope": "machine",
+          "description": "TFTP server access mode. TFTP has no account authentication."
+        },
+        "tasted.servers.tftp.allowOverwrite": {
+          "type": "boolean",
+          "default": true,
+          "scope": "machine",
+          "description": "Allow TFTP uploads to overwrite existing files. Only applies when mode is read-write."
+        },
+        "tasted.servers.tftp.blockSize": {
+          "type": "number",
+          "default": 1468,
+          "minimum": 8,
+          "maximum": 65464,
+          "scope": "machine",
+          "description": "Maximum TFTP block size accepted by the server (RFC 2348 blksize)."
+        },
+        "tasted.servers.tftp.timeoutMs": {
+          "type": "number",
+          "default": 3000,
+          "minimum": 100,
+          "maximum": 60000,
+          "scope": "machine",
+          "description": "TFTP retransmission timeout in milliseconds."
+        },
+        "tasted.servers.tftp.retries": {
+          "type": "number",
+          "default": 5,
+          "minimum": 0,
+          "maximum": 50,
+          "scope": "machine",
+          "description": "Number of TFTP retransmissions before a transfer fails."
+        },
+        "tasted.servers.tftp.maxTransfers": {
+          "type": "number",
+          "default": 16,
+          "minimum": 1,
+          "maximum": 1000,
+          "scope": "machine",
+          "description": "Maximum number of simultaneous TFTP transfers."
+        }
+      }
+    }
+  }
+}

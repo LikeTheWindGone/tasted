@@ -1,0 +1,10 @@
+node_modules/
+dist/
+media/vendor/
+media/icon.png
+*.vsix
+.vscode-test/
+.claude/
+npm-debug.log*
+*.log
+.DS_Store
