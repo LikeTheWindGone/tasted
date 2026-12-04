@@ -185,7 +185,7 @@ TFTP has no account or password by protocol design; restrict access by binding t
 FTP now defaults to **21**, and TFTP defaults to **69**. Both are privileged ports, so binding them needs administrator authorization. VS Code does not allow an extension to elevate its own extension host, so Tasted provides a scoped switch instead:
 
 1. Set `tasted.servers.privilegedPorts` to `true`, or run **Tasted Servers: Grant Privileged Port Access**.
-2. On Linux, Tasted invokes `pkexec` when a server start fails with `EACCES`. Authenticate in the polkit dialog; Tasted then lowers `net.ipv4.ip_unprivileged_port_start` to the lowest configured privileged port (for example `21`) and retries. This affects the whole machine until the next reboot.
+2. On Linux, Tasted invokes `pkexec` when a server start fails with `EACCES`. Authenticate in the polkit dialog; Tasted then lowers `net.ipv4.ip_unprivileged_port_start` to the port being started (the **Grant Privileged Port Access** command uses the lowest privileged port in your configuration, for example `21`) and retries. This affects the whole machine until the next reboot.
 3. On Windows and macOS, start VS Code as administrator, or use a port above `1024`.
 
 To undo the Linux change immediately:

@@ -1,10 +1,33 @@
+# Dependencies and build output
 node_modules/
 dist/
 media/vendor/
 media/icon.png
+
+# Packaging artifacts
 *.vsix
 .vscode-test/
+
+# Local tooling and editor state
 .claude/
+.vscode/settings.json
+.idea/
+.history/
+*.swp
+*~
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs and OS files
 npm-debug.log*
 *.log
 .DS_Store
+Thumbs.db
