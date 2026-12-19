@@ -138,12 +138,6 @@
         "icon": "$(gear)"
       },
       {
-        "command": "tasted.servers.setFtpPassword",
-        "title": "Set FTP Server Password",
-        "category": "Tasted Servers",
-        "icon": "$(key)"
-      },
-      {
         "command": "tasted.servers.openFtpRoot",
         "title": "Open FTP Root",
         "category": "Tasted Servers",
@@ -258,14 +252,9 @@
           "group": "2_config@1"
         },
         {
-          "command": "tasted.servers.setFtpPassword",
-          "when": "view == tasted.servers && viewItem =~ /^ftpServer(Running|Stopped)$/",
-          "group": "2_config@2"
-        },
-        {
           "command": "tasted.servers.openFtpRoot",
           "when": "view == tasted.servers && viewItem =~ /^ftpServer(Running|Stopped)$/",
-          "group": "2_config@3"
+          "group": "2_config@2"
         },
         {
           "command": "tasted.servers.startTftp",
@@ -465,11 +454,17 @@
           "scope": "machine",
           "markdownDescription": "FTP root directory. All FTP paths are confined to this directory. Supports `${workspaceFolder}` and `~`."
         },
-        "tasted.servers.ftp.user": {
+        "tasted.servers.ftp.userName": {
           "type": "string",
           "default": "tasted",
           "scope": "machine",
-          "markdownDescription": "FTP account username. The password is stored in VS Code SecretStorage; set it with **Tasted Servers: Set FTP Server Password**."
+          "markdownDescription": "FTP account username. Set it together with `tasted.servers.ftp.userPassword` (shown directly below in Settings), or via **Tasted Servers: Configure FTP Server**."
+        },
+        "tasted.servers.ftp.userPassword": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "FTP account password for `tasted.servers.ftp.userName`. Stored in VS Code settings (machine scope) as plain text; leave empty to disallow username/password login unless anonymous login is enabled."
         },
         "tasted.servers.ftp.allowAnonymous": {
           "type": "boolean",

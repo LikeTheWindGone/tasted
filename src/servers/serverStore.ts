@@ -1,14 +1,16 @@
 import * as vscode from 'vscode';
-import {
-  DEFAULT_FTP_SERVER,
-  DEFAULT_TFTP_SERVER,
-  FTP_SERVER_PASSWORD_KEY,
-} from './serverTypes';
+import { DEFAULT_FTP_SERVER, DEFAULT_TFTP_SERVER } from './serverTypes';
 import type { FtpServerConfig, ServerAccessMode, TftpServerConfig } from './serverTypes';
 
 export const SERVER_SECTION = 'tasted.servers';
 export const FTP_SERVER_SECTION = 'tasted.servers.ftp';
 export const TFTP_SERVER_SECTION = 'tasted.servers.tftp';
+
+/** Config fields whose setting key differs from the internal field name. */
+const FTP_SETTING_KEYS: Partial<Record<keyof FtpServerConfig, string>> = {
+  user: 'userName',
+  password: 'userPassword',
+};
 
 function numberValue(value: unknown, fallback: number, minimum: number, maximum: number): number {
   if (typeof value !== 'number' && typeof value !== 'string') {
@@ -35,11 +37,9 @@ function accessMode(value: unknown, fallback: ServerAccessMode): ServerAccessMod
 
 /**
  * Server settings live in VS Code configuration so users can edit them in
- * Settings or settings.json. The FTP password stays in SecretStorage.
+ * Settings or settings.json, including the FTP username and password.
  */
 export class ServerStore {
-  constructor(private readonly context: vscode.ExtensionContext) {}
-
   getFtp(): FtpServerConfig {
     const config = vscode.workspace.getConfiguration(FTP_SERVER_SECTION);
     return {
@@ -48,7 +48,8 @@ export class ServerStore {
       rootDir:
         stringValue(config.get('rootDir'), DEFAULT_FTP_SERVER.rootDir).trim() ||
         DEFAULT_FTP_SERVER.rootDir,
-      user: stringValue(config.get('user'), DEFAULT_FTP_SERVER.user).trim() || DEFAULT_FTP_SERVER.user,
+      user: stringValue(config.get('userName'), DEFAULT_FTP_SERVER.user).trim() || DEFAULT_FTP_SERVER.user,
+      password: stringValue(config.get('userPassword'), DEFAULT_FTP_SERVER.password),
       allowAnonymous: booleanValue(
         config.get('allowAnonymous'),
         DEFAULT_FTP_SERVER.allowAnonymous,
@@ -124,7 +125,8 @@ export class ServerStore {
     const config = vscode.workspace.getConfiguration(FTP_SERVER_SECTION);
     for (const [key, value] of Object.entries(patch)) {
       if (value !== undefined) {
-        await config.update(key, value, vscode.ConfigurationTarget.Global);
+        const settingKey = FTP_SETTING_KEYS[key as keyof FtpServerConfig] ?? key;
+        await config.update(settingKey, value, vscode.ConfigurationTarget.Global);
       }
     }
     return this.getFtp();
@@ -138,17 +140,5 @@ export class ServerStore {
       }
     }
     return this.getTftp();
-  }
-
-  async getFtpPassword(): Promise<string | undefined> {
-    return this.context.secrets.get(FTP_SERVER_PASSWORD_KEY);
-  }
-
-  async setFtpPassword(password: string): Promise<void> {
-    if (password) {
-      await this.context.secrets.store(FTP_SERVER_PASSWORD_KEY, password);
-    } else {
-      await this.context.secrets.delete(FTP_SERVER_PASSWORD_KEY);
-    }
   }
 }

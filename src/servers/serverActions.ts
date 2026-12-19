@@ -44,19 +44,19 @@ export class ServerActions {
     }
 
     const config = this.store.getFtp();
-    let password = (await this.store.getFtpPassword()) ?? '';
+    const password = config.password;
     if (!config.allowAnonymous && !password) {
-      const entered = await inputText({
-        title: 'Start FTP Server',
-        prompt: 'No password is configured. Enter the account login password.',
-        password: true,
-        validate: required('Password'),
-      });
-      if (!entered) {
-        return;
-      }
-      password = entered;
-      await this.store.setFtpPassword(password);
+      void vscode.window
+        .showErrorMessage(
+          'No FTP password is configured. Set tasted.servers.ftp.userName and tasted.servers.ftp.userPassword in Settings.',
+          'Open Settings',
+        )
+        .then((answer) => {
+          if (answer === 'Open Settings') {
+            void this.openSettings();
+          }
+        });
+      return;
     }
 
     let started = false;
@@ -139,16 +139,6 @@ export class ServerActions {
       return;
     }
 
-    const user = await inputText({
-      title: 'FTP Username',
-      prompt: 'Username used for account login.',
-      value: current.user,
-      validate: required('Username'),
-    });
-    if (user === undefined) {
-      return;
-    }
-
     const anonymous = await pickOne(
       [
         { label: 'Require username and password', value: false },
@@ -163,6 +153,31 @@ export class ServerActions {
       return;
     }
 
+    const user = await inputText({
+      title: 'FTP Username',
+      prompt: 'Username used for account login.',
+      value: current.user,
+      validate: required('Username'),
+    });
+    if (user === undefined) {
+      return;
+    }
+
+    const hasStoredPassword = Boolean(current.password);
+    const password = await inputText({
+      title: 'FTP Password',
+      prompt: hasStoredPassword
+        ? 'Leave empty to keep the current password.'
+        : anonymous.value
+          ? 'Optional when anonymous login is allowed.'
+          : 'Password for the account login.',
+      password: true,
+      validate: anonymous.value || hasStoredPassword ? undefined : required('Password'),
+    });
+    if (password === undefined) {
+      return;
+    }
+
     const mode = await pickOne(
       [
         { label: 'Read-write (allow uploads, deletes, renames)', value: 'read-write' as ServerAccessMode },
@@ -174,15 +189,6 @@ export class ServerActions {
       },
     );
     if (!mode) {
-      return;
-    }
-
-    const password = await inputText({
-      title: 'FTP Password',
-      prompt: 'Leave empty to keep the current password. Optional when anonymous login is allowed.',
-      password: true,
-    });
-    if (password === undefined) {
       return;
     }
 
@@ -237,15 +243,13 @@ export class ServerActions {
       port,
       rootDir: root,
       user: user.trim(),
+      password: password || current.password,
       allowAnonymous: anonymous.value,
       mode: mode.value,
       pasvHost: pasvHost.trim(),
       pasvMin,
       pasvMax,
     });
-    if (password) {
-      await this.store.setFtpPassword(password);
-    }
     this.provider.refresh();
 
     await this.offerRestart('FTP', this.ftpServer.status.running, () => this.stopFtp(), () => this.startFtp());
@@ -274,22 +278,6 @@ export class ServerActions {
 
     await this.store.setPrivilegedPorts(true);
     void vscode.window.showInformationMessage(result.message);
-  }
-
-  async setFtpPassword(): Promise<void> {
-    const password = await inputText({
-      title: 'FTP Server Password',
-      prompt: 'Password for the FTP account. Leave empty to clear the stored password.',
-      password: true,
-    });
-    if (password === undefined) {
-      return;
-    }
-    await this.store.setFtpPassword(password);
-    void vscode.window.showInformationMessage(
-      password ? 'FTP server password saved.' : 'FTP server password cleared.',
-    );
-    await this.offerRestart('FTP', this.ftpServer.status.running, () => this.stopFtp(), () => this.startFtp());
   }
 
   async openFtpRoot(): Promise<void> {

@@ -5,6 +5,7 @@ export interface FtpServerConfig {
   port: number;
   rootDir: string;
   user: string;
+  password: string;
   allowAnonymous: boolean;
   mode: ServerAccessMode;
   pasvHost: string;
@@ -33,6 +34,7 @@ export const DEFAULT_FTP_SERVER: FtpServerConfig = {
   port: 21,
   rootDir: '${workspaceFolder}',
   user: 'tasted',
+  password: '',
   allowAnonymous: false,
   mode: 'read-write',
   pasvHost: '',
@@ -55,5 +57,3 @@ export const DEFAULT_TFTP_SERVER: TftpServerConfig = {
   retries: 5,
   maxTransfers: 16,
 };
-
-export const FTP_SERVER_PASSWORD_KEY = 'tasted.ftpserver.password';

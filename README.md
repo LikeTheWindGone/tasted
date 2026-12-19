@@ -12,7 +12,7 @@ For a detailed Chinese developer guide aimed at C programmers, see the `DEVELOPM
 
 - Start and stop the server from VS Code. Default endpoint: `0.0.0.0:21`.
 - Configurable **root directory**, bind address, port, account, and access mode in VS Code Settings.
-- Username/password login or optional `anonymous` login. The password is stored in VS Code **SecretStorage**, not in `settings.json`.
+- Username/password login or optional `anonymous` login. The username and password are configured in VS Code Settings (machine scope).
 - **Read-write** mode (default) allows uploads, deletes, and renames; **read-only** mode rejects all write commands.
 - Supports **PASV/EPSV passive mode** and **PORT/EPRT active mode**.
 - Supports common commands: `LIST`, `NLST`, `MLSD`, `RETR`, `STOR`, `APPE`, `DELE`, `RNFR/RNTO`, `MKD/RMD`, `SIZE`, `REST`, `CWD/PWD`, and more.
@@ -135,7 +135,8 @@ The master switch for privileged ports is `tasted.servers.privilegedPorts`. You 
 | `tasted.servers.ftp.host` | `0.0.0.0` | Bind address; use `127.0.0.1` for localhost only |
 | `tasted.servers.ftp.port` | `21` | Control port (privileged; see [Port permissions](#port-permissions)) |
 | `tasted.servers.ftp.rootDir` | `${workspaceFolder}` | Root directory; all paths are confined to it |
-| `tasted.servers.ftp.user` | `tasted` | Account username |
+| `tasted.servers.ftp.userName` | `tasted` | Account username |
+| `tasted.servers.ftp.userPassword` | empty | Account password (plain text in settings; shown right below the username) |
 | `tasted.servers.ftp.allowAnonymous` | `false` | Allow anonymous login |
 | `tasted.servers.ftp.mode` | `read-write` | `read-write` or `read-only` |
 | `tasted.servers.ftp.pasvHost` | empty | IPv4 address advertised in passive mode; empty = auto-detect |
@@ -145,7 +146,7 @@ The master switch for privileged ports is `tasted.servers.privilegedPorts`. You 
 | `tasted.servers.ftp.dataTimeoutSeconds` | `120` | Data connection timeout in seconds |
 | `tasted.servers.ftp.passiveTimeoutSeconds` | `30` | Wait time for a client to connect after PASV/EPSV |
 
-The account password is not stored in `settings.json`. Set it with **Tasted Servers: Set FTP Server Password** (also available by right-clicking the FTP Server node). Leaving the prompt empty clears the stored password. The server prompts for a password on start if none is stored and anonymous login is disabled.
+The account username and password are stored in VS Code settings (`tasted.servers.ftp.userName` and `tasted.servers.ftp.userPassword`, machine scope). Edit them directly in Settings, or set them together with **Tasted Servers: Configure FTP Server** (also available by right-clicking the FTP Server node); leaving the password prompt empty keeps the current password. The password is stored in plain text in `settings.json`; leave it empty to disallow username/password login unless anonymous login is enabled.
 
 ### TFTP server settings
 
@@ -199,7 +200,7 @@ Alternatively, change the FTP/TFTP port to `2121`/`1069` and configure the clien
 ## Configuration and storage
 
 - Serial settings and all FTP/TFTP server settings are regular VS Code configuration entries. Server settings are machine-scoped; serial settings use normal user/workspace scope.
-- The FTP server password is stored in **SecretStorage**, not in settings JSON.
+- The FTP username and password are stored in VS Code settings (machine scope) in plain text.
 - Server logs go to the Output panel; serial logs can be written to files.
 
 ### Serial settings

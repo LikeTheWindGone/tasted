@@ -76,7 +76,7 @@ Tasted 是一个 VS Code 扩展，包含三块能力：
 │   ├─ SerialPanel   → Webview HTML / postMessage             │
 │   ├─ FtpServerService → node:net 的 net.Server              │
 │   ├─ TftpServerService → node:dgram 的 UDP socket           │
-│   ├─ ServerStore  → VS Code 配置 + SecretStorage            │
+│   ├─ ServerStore  → VS Code 配置（含 FTP 用户名/密码）       │
 │   └─ 命令、树视图、状态栏、OutputChannel                     │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -723,17 +723,16 @@ await vscode.workspace
 
 串口设置是普通的用户/工作区设置。
 
-### 4.4 SecretStorage
+### 4.4 FTP 账号与密码设置
 
-密码不能放在 `settings.json`：
+本项目的 FTP 用户名和密码都放在机器级 VS Code 设置里，用户可以直接在设置 GUI 或 `settings.json` 中修改：
 
-```ts
-await context.secrets.store('tasted.ftpserver.password', password);
-const password = await context.secrets.get('tasted.ftpserver.password');
-await context.secrets.delete('tasted.ftpserver.password');
-```
+- `tasted.servers.ftp.userName`
+- `tasted.servers.ftp.userPassword`
 
-本项目的 FTP 密码就是这样保存的。`SecretStorage` 由 VS Code 管理，不会出现在普通配置文件里。
+两个键名按字母序相邻，因此在设置 GUI 中用户名和密码显示在一起。
+
+密码在 `settings.json` 中是明文保存的；`scope: "machine"` 防止工作区覆盖账号配置。请勿把密码写入日志。
 
 ### 4.5 TreeDataProvider
 
@@ -832,7 +831,7 @@ OutputChannel 适合放日志；状态栏适合显示“运行/停止”。
 - Webview 里不能直接 `require('fs')`；文件/串口操作必须通过 Extension Host。
 - 扩展不能自行提权到 root。
 - 扩展不能保证自己的进程一直运行；窗口关闭/扩展停用时要清理资源。
-- 不能把密码写进普通设置或日志。
+- 不要把密码写入日志；FTP 密码按需求存放在机器级设置中（明文）。
 
 ---
 
@@ -1806,7 +1805,6 @@ export function deactivate(): void {}
 | Disposable | 可释放资源，放进 `context.subscriptions` |
 | TreeDataProvider | 树视图数据源接口 |
 | Contribution Point | package.json 中向 VS Code 声明功能的字段 |
-| SecretStorage | VS Code 提供的密码安全存储 |
 | Promise | 表示未来结果的异步对象 |
 | EventEmitter | Node 的事件发布/订阅机制 |
 | Buffer | Node 的二进制字节数组 |

@@ -61,7 +61,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const serialService = new SerialService(context);
   const serialTree = new SerialPortsProvider(serialService);
 
-  const serverStore = new ServerStore(context);
+  const serverStore = new ServerStore();
   const ftpServerService = new FtpServerService();
   const tftpServerService = new TftpServerService();
   const serversTree = new ServersTreeProvider(ftpServerService, tftpServerService, serverStore);
@@ -179,7 +179,6 @@ export function activate(context: vscode.ExtensionContext): void {
   register('tasted.servers.stopTftp', guarded(() => serverActions.stopTftp()));
   register('tasted.servers.configureTftp', guarded(() => serverActions.configureTftp()));
   register('tasted.servers.openTftpRoot', guarded(() => serverActions.openTftpRoot()));
-  register('tasted.servers.setFtpPassword', guarded(() => serverActions.setFtpPassword()));
   register('tasted.servers.grantPrivilegedPorts', guarded(() => serverActions.grantPrivilegedPorts()));
   register('tasted.servers.openSettings', guarded(() => serverActions.openSettings()));
 }
